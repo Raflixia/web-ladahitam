@@ -1,0 +1,31 @@
+---
+import { members } from "../data/members.js";
+---
+
+<section class="bg-base-200 px-4 py-16">
+    <h2 class="text-center text-4xl font-black uppercase">Members</h2>
+
+    <ul class="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3">
+        {members.map((members) => (
+            <li class="min-w-0">
+                <article class="mx-auto max-w-52 text-center">
+                    <div class="mx-auto aspect-square w-full max-w-40 overflow-hidden border-4 border-base-content/25 bg-neutral-300">
+                        {members.photo && (
+                            <img
+                                src={members.photo}
+                                alt=""
+                                loading="lazy"
+                                class="h-full w-full object-cover"
+                            />
+                        )}
+                    </div>
+
+                    <h3 class="mt-3 text-sm font-bold sm:text-base">{members.name}</h3>
+                    <p class="mt-1 text-xs leading-relaxed text-base-content/80 sm:text-sm">
+                        {members.role}
+                    </p>
+                </article>
+            </li>
+        ))}
+    </ul>
+</section>

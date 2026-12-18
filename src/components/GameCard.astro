@@ -1,0 +1,37 @@
+---
+const { title, cover, itchUrl } = Astro.props;
+---
+
+<article class="h-full pb-4">
+    <a
+        href={itchUrl}
+        class="group relative block h-full bg-[#f3e4c4] px-2 pb-6 pt-2
+               text-stone-950 shadow-[6px_7px_0_#1c1917]
+               focus-visible:outline-2 focus-visible:outline-offset-4
+               focus-visible:outline-amber-500 sm:px-3 sm:pt-3"
+    >
+        <div class="aspect-4/3 overflow-hidden bg-stone-900">
+            <img
+                src={cover}
+                alt=""
+                loading="lazy"
+                class="block h-full w-full object-cover
+                       motion-safe:transition-transform motion-safe:duration-300
+                       motion-safe:group-hover:scale-105"
+            />
+        </div>
+
+        <h3 class="px-2 pb-2 pt-3 text-xl font-black leading-tight">
+            {title}
+        </h3>
+
+        <span
+            class="absolute -bottom-4 right-4 inline-flex rotate-2 items-center
+                   gap-3 border-2 border-stone-950 bg-amber-400 px-4 py-2
+                   text-sm font-black shadow-[3px_3px_0_#1c1917]
+                   group-hover:bg-amber-300"
+        >
+            View on itch.io <span aria-hidden="true">↗</span>
+        </span>
+    </a>
+</article>

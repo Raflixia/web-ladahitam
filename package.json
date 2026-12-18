@@ -1,10 +1,7 @@
 {
-  "name": "web-lada-hitam",
+  "name": "web-ladahitam",
   "type": "module",
   "version": "0.0.1",
-  "engines": {
-    "node": ">=22.12.0"
-  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -12,6 +9,12 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.3.8"
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.3.8",
+    "lenis": "^1.3.30",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "daisyui": "^5.8.3"
   }
 }

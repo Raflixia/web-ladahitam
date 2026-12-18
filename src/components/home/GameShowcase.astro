@@ -1,0 +1,320 @@
+---
+import "lenis/dist/lenis.css";
+import { games } from "../../data/games.js";
+---
+
+<section class="showcase" data-game-showcase style={`--game-count: ${games.length}`}>
+    <div class="showcase-stage" data-showcase-stage>
+        <div class="showcase-frame showcase-intro" data-showcase-frame data-current>
+            <div class="showcase-content">
+                <h1 class="showcase-title text-balance font-alegreya text-5xl font-black leading-none text-white sm:text-7xl lg:text-8xl">
+                    LadaHitam Creation
+                </h1>
+
+                <div class="mx-auto grid w-full max-w-xl grid-cols-2 gap-2 sm:gap-3">
+                    {games.map((game, index) => (
+                        <img
+                            src={game.cover}
+                            alt={game.title}
+                            class="showcase-deck aspect-video w-full rounded-sm border border-white/20 object-cover"
+                            style={`--deck-index: ${index}`}
+                        />
+                    ))}
+                </div>
+            </div>
+        </div>
+
+        {games.map((game) => (
+            <article class="showcase-frame showcase-game" data-showcase-frame inert>
+                <img src={game.cover} alt="" class="showcase-backdrop" />
+
+                <div class="showcase-content">
+                    <div>
+                        <h2 class="text-balance font-alegreya text-4xl font-black leading-none text-white sm:text-6xl lg:text-7xl">
+                            {game.title}
+                        </h2>
+                        <a href={game.itchUrl} class="btn btn-warning mt-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                            View on itch.io
+                        </a>
+                    </div>
+
+                    <img src={game.cover} alt="" class="showcase-cover" />
+                </div>
+            </article>
+        ))}
+
+        <div class="showcase-controls" role="group" aria-label="Featured games">
+            <button type="button" class="showcase-step" data-showcase-step aria-label="Show studio intro" aria-pressed="true">
+                <span></span>
+            </button>
+            {games.map((game) => (
+                <button type="button" class="showcase-step" data-showcase-step aria-label={`Show ${game.title}`} aria-pressed="false">
+                    <span></span>
+                </button>
+            ))}
+        </div>
+    </div>
+</section>
+
+<script>
+    import Lenis from "lenis";
+
+    const showcase = document.querySelector<HTMLElement>("[data-game-showcase]");
+    const stage = showcase?.querySelector<HTMLElement>("[data-showcase-stage]");
+
+    if (showcase && stage) {
+        const frames = [...stage.querySelectorAll<HTMLElement>("[data-showcase-frame]")];
+        const steps = [...stage.querySelectorAll<HTMLButtonElement>("[data-showcase-step]")];
+        const motionPreview = new URLSearchParams(window.location.search).get("motion") === "on";
+        const motion = matchMedia(motionPreview
+            ? "(min-height: 620px)"
+            : "(prefers-reduced-motion: no-preference) and (min-height: 620px)");
+        let activeIndex = 0;
+        let lenis: Lenis | undefined;
+
+        function showFrame(index: number) {
+            if (index === activeIndex) return;
+            activeIndex = index;
+
+            frames.forEach((frame, frameIndex) => {
+                const current = frameIndex === index;
+                frame.toggleAttribute("data-current", current);
+                frame.inert = !current;
+                steps[frameIndex].setAttribute("aria-pressed", String(current));
+            });
+        }
+
+        const updateFrame = () => {
+            if (!lenis) return;
+            const offset = parseFloat(getComputedStyle(stage).top);
+            const travel = showcase.offsetHeight - stage.offsetHeight;
+            const progress = (offset - showcase.getBoundingClientRect().top) / Math.max(1, travel);
+            const index = Math.floor(progress * frames.length);
+            showFrame(Math.max(0, Math.min(index, frames.length - 1)));
+        };
+
+        steps.forEach((button, index) => {
+            button.addEventListener("click", () => {
+                const offset = parseFloat(getComputedStyle(stage).top);
+                const start = window.scrollY + showcase.getBoundingClientRect().top - offset;
+                const travel = showcase.offsetHeight - stage.offsetHeight;
+                lenis?.scrollTo(start + (index + 0.35) * travel / frames.length);
+            });
+        });
+
+        function configureMotion() {
+            if (motion.matches) {
+                showcase?.setAttribute("data-enhanced", "");
+                lenis = new Lenis({
+                    autoRaf: true,
+                    prevent: (element) => element.hasAttribute("popover"),
+                });
+                lenis.on("scroll", updateFrame);
+                updateFrame();
+            } else {
+                lenis?.destroy();
+                lenis = undefined;
+                showcase?.removeAttribute("data-enhanced");
+                showFrame(0);
+            }
+        }
+
+        motion.addEventListener("change", configureMotion);
+        window.addEventListener("resize", updateFrame);
+        configureMotion();
+    }
+</script>
+
+<style>
+    .showcase {
+        --header-height: 4rem;
+        --stage-height: calc(100svh - var(--header-height));
+        background: #141718;
+    }
+
+    .showcase-stage {
+        position: relative;
+        min-height: var(--stage-height);
+        overflow: hidden;
+        isolation: isolate;
+        background: radial-gradient(ellipse at 78% 35%, #44331f, #141718 65%);
+    }
+
+    .showcase-frame {
+        display: grid;
+        height: 100%;
+        min-height: var(--stage-height);
+        align-items: center;
+    }
+
+    .showcase-content {
+        position: relative;
+        display: grid;
+        align-items: center;
+        gap: 1.25rem;
+        width: min(100%, 76rem);
+        margin-inline: auto;
+        padding: 1.5rem clamp(1rem, 5vw, 4rem) 6rem;
+        text-align: center;
+    }
+
+    .showcase-game,
+    .showcase-controls {
+        display: none;
+    }
+
+    .showcase[data-enhanced] {
+        height: calc(var(--stage-height) + var(--game-count) * 68svh);
+    }
+
+    .showcase[data-enhanced] .showcase-stage {
+        position: sticky;
+        top: var(--header-height);
+        height: var(--stage-height);
+    }
+
+    .showcase[data-enhanced] .showcase-frame {
+        display: grid;
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 420ms ease, visibility 0s linear 420ms;
+    }
+
+    .showcase[data-enhanced] .showcase-frame[data-current] {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        transition-delay: 0s;
+    }
+
+    .showcase-backdrop {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.25;
+        filter: blur(18px);
+        transform: scale(1.08);
+    }
+
+    .showcase-cover {
+        width: 100%;
+        max-height: 45svh;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        border: 3px solid #f3e4c4;
+        border-radius: 0.3rem;
+        box-shadow: 0 1.25rem 2.5rem #0008;
+        transform: translateY(1.25rem) scale(0.94);
+        transition: transform 650ms cubic-bezier(0.2, 0.72, 0.24, 1);
+    }
+
+    .showcase-frame[data-current] .showcase-cover {
+        transform: translateY(0) scale(1);
+    }
+
+    .showcase-title {
+        animation: showcase-title-in 550ms ease-out both;
+    }
+
+    .showcase-deck {
+        --deck-offset-x: clamp(0.75rem, 3vw, 2.25rem);
+        --deck-offset-y: 1.5rem;
+        --deck-rotation: 7deg;
+        animation: showcase-deck-in 680ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+        animation-delay: calc(120ms + var(--deck-index) * 115ms);
+    }
+
+    .showcase-deck:nth-child(odd) {
+        --deck-offset-x: calc(-1 * clamp(0.75rem, 3vw, 2.25rem));
+        --deck-rotation: -7deg;
+    }
+
+    .showcase-deck:nth-child(-n + 2) {
+        --deck-offset-y: -1.5rem;
+    }
+
+    @keyframes showcase-title-in {
+        from {
+            opacity: 0;
+            transform: translateY(0.75rem);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes showcase-deck-in {
+        from {
+            opacity: 0;
+            transform: translate(var(--deck-offset-x), var(--deck-offset-y)) rotate(var(--deck-rotation)) scale(0.86);
+        }
+
+        to {
+            opacity: 1;
+            transform: translate(0, 0) rotate(0) scale(1);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .showcase:not([data-enhanced]) :is(.showcase-title, .showcase-deck) {
+            animation: none;
+        }
+    }
+
+    .showcase[data-enhanced] .showcase-controls {
+        display: flex;
+        position: absolute;
+        z-index: 1;
+        inset: auto 0 3.25rem;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    .showcase-step {
+        display: grid;
+        width: 2.75rem;
+        height: 2.75rem;
+        place-items: center;
+        cursor: pointer;
+        border-radius: 50%;
+        pointer-events: auto;
+    }
+
+    .showcase-step span {
+        width: 0.65rem;
+        height: 0.65rem;
+        border: 1px solid #fff;
+        border-radius: 50%;
+        background: #141718;
+    }
+
+    .showcase-step[aria-pressed="true"] span {
+        background: #fbbf24;
+        border-color: #fbbf24;
+    }
+
+    .showcase-step:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -4px;
+    }
+
+    @media (min-width: 48rem) {
+        .showcase-content {
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+            gap: clamp(1.5rem, 5vw, 4rem);
+            text-align: left;
+        }
+
+        .showcase-cover {
+            max-height: 64svh;
+        }
+    }
+</style>

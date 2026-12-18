@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layouts.astro";
+import Header from "../components/Header.astro";
+import BannerGames from "../components/BannerGames.astro";
+import OurGames from "../components/home/OurGames.astro";
+import Footer from "../components/Footer.astro";
+
+const title = "Games Page";
+---
+
+<Layout title={title}>
+    <Header />
+    <BannerGames />
+    <OurGames />
+    <Footer />
+</Layout>

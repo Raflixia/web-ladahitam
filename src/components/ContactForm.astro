@@ -1,0 +1,32 @@
+ <section class="px-4 py-16 sm:py-24">
+    <div class="mx-auto max-w-xl">
+        <h1 class="text-center text-4xl font-black sm:text-5xl">Get in Touch</h1>
+        <p class="mt-4 text-center text-base-content/80">
+            Send us a message about partnerships, press, or feedback on our games.
+        </p>
+
+        <form action="https://api.web3forms.com/submit" method="POST" class="mt-8 grid gap-4">
+            <input type="hidden" name="access_key" value="062ef9db-33e9-4274-acc8-1f412048d5d2"    />
+            <input type="hidden" name="subject" value="Lada Hitam Creation website inquiry" />
+            <input type="hidden" name="redirect" value="https://web3forms.com/success" />
+            <input type="checkbox" name="botcheck" hidden />
+
+            <label class="grid gap-2 text-sm font-semibold">
+                <span>Name</span>
+                <input class="input w-full" type="text" name="name" autocomplete="name" required />
+            </label>
+            <label class="grid gap-2 text-sm font-semibold">
+                <span>Email</span>
+                <input class="input w-full" type="email" name="email" autocomplete="email" required />
+            </label>
+            <label class="grid gap-2 text-sm font-semibold">
+                <span>Message</span>
+                <textarea class="textarea w-full" name="message" rows="5" required></textarea>
+            </label>
+
+            <button type="submit" class="btn btn-warning justify-self-center px-8">
+                SUBMIT
+            </button>
+        </form>
+    </div>
+</section>

@@ -1,0 +1,18 @@
+---
+import { SOCIALS } from "../data/socials";
+---
+
+<div class:list={["flex items-center gap-4", Astro.props.class]}>
+  {SOCIALS.map((item) => (
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hover:text-amber-400 transition-colors"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d={item.path} />
+      </svg>
+    </a>
+  ))}
+</div>
